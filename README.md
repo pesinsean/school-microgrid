@@ -29,6 +29,8 @@ pytest
 
 The versions in `requirements.txt` are pinned and need Python 3.12 or newer.
 
+CI also checks the JavaScript with ESLint. To do the same, run `npm ci` and then `npm run lint`.
+
 ## Assumptions and limits
 
 - Costs are 25-year net present costs at a 4.5% nominal discount rate (3.0% real).
