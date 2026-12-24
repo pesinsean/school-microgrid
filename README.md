@@ -1,8 +1,14 @@
 # School microgrid study
 
+[![Test](https://github.com/pesinsean/school-microgrid/actions/workflows/test.yml/badge.svg)](https://github.com/pesinsean/school-microgrid/actions/workflows/test.yml)
+
 What does it cost to keep a primary school running through every power outage? This is a microgrid design for a school and emergency shelter in Eugene, Oregon, done as a team of two for a Duke microgrid course in fall 2026.
 
 **Answer:** about $39,600 a year. A 250 kW natural gas generator with microgrid controls covers all critical load through 745 modeled outage hours, including one 343-hour outage. It adds $693,411 to the 25-year net present cost. Solar and batteries didn't lower the cost at the prices we used.
+
+**[Open the interactive page](https://pesinsean.github.io/school-microgrid/)**
+
+[![The school microgrid page: hourly power served during a 343-hour outage with the generator](docs/screenshot.png)](https://pesinsean.github.io/school-microgrid/)
 
 ## What's here
 
@@ -20,6 +26,8 @@ pip install -r requirements.txt
 python analysis.py
 pytest
 ```
+
+The versions in `requirements.txt` are pinned and need Python 3.12 or newer.
 
 ## Assumptions and limits
 
@@ -41,3 +49,7 @@ pytest
 - Grid carbon intensity: Oregon DEQ, 2025 values (36 g CO2e/kWh)
 
 `analysis.py` and the web page were written with Claude. The HOMER Pro modeling and the recommendation are the team's.
+
+## License
+
+The code, tests and web page are under the MIT license. See [LICENSE](LICENSE). It doesn't cover the files in `homer/`, which are the team's modeling results, or the source data listed above.
