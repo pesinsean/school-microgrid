@@ -49,7 +49,3 @@ The versions in `requirements.txt` are pinned and need Python 3.12 or newer.
 - Grid carbon intensity: Oregon DEQ, 2025 values (36 g CO2e/kWh)
 
 This draws on a team course project and its HOMER Pro results. Sean Pesin and Claude built this version together.
-
-## License
-
-The code, tests and web page are under the MIT license. See [LICENSE](LICENSE). It doesn't cover the files in `homer/`, which are the team's modeling results, or the source data listed above.
