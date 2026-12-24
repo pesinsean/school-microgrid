@@ -1,101 +1,730 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>School microgrid study</title>
-<meta name="claude:search" content="Interactive microgrid case study: backup power for a primary school and emergency shelter in Eugene, Oregon. Shows an hour-by-hour chart of a 343-hour winter outage with and without a natural gas generator, compares solar and battery options by cost and emissions, and lets a visitor change prices to see which design is cheapest. School-bus yellow first screen, white below.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14130e);--ink:light-dark(#17150d,#f3efe2);--mut:light-dark(#5b5646,#b9b29c);--line:light-dark(#dcd6c4,#38342a);--bus:light-dark(#ffc21a,#221e10);--on:light-dark(#17150d,#ffe9a8);--fill:light-dark(#17150d,#ffc21a);--grid:light-dark(#a87a00,#7d6a30);--red:light-dark(#b3261a,#ff8c7a);--ok:light-dark(#0e6b5c,#6fd0b8);--soft:light-dark(#fff5d6,#1d1b14)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
-h1,h2,h3,.n{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.8vw,50px);max-width:21em}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
-p{margin:0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-header{background:var(--bus);color:var(--on);padding-block:30px 26px}
-.kick{margin-bottom:12px;font-weight:600}.sub{margin-top:12px;font-size:18px}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:22px}
-.set{display:flex;flex-wrap:wrap;gap:8px}
-button{font:600 16px Overpass,sans-serif;min-height:44px;padding:9px 16px 7px;border:1.5px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}header button[aria-pressed=true]{background:var(--fill);color:light-dark(#ffc21a,#17150d);border-color:var(--fill)}
-svg{display:block;width:100%;height:300px;margin-top:10px}svg text{font:14px Overpass,sans-serif;fill:var(--on)}
-.cap{font-size:15px;margin-top:8px}
-.kf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:22px;border-top:2px solid currentColor;padding-top:18px}
-.kf .n{display:block;font-size:clamp(26px,3.4vw,38px)}.kf span:last-child{font-size:15px;line-height:1.35;display:block}
-section{padding-block:clamp(44px,6vw,76px)}.soft{background:var(--soft)}
-.hd{display:grid;gap:10px;margin-bottom:28px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
-.st{display:grid;gap:14px;align-content:start}
-ul{margin:0;padding-left:20px;display:grid;gap:9px;max-width:72ch}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-size:15px;font-weight:600;color:var(--mut)}tr.pick{font-weight:800}tr.pick td:first-child{box-shadow:inset 0 -3px var(--grid)}
-.ex{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,64px)}
-.op{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;font-weight:600}
-.op .t{position:relative;height:34px}.op .t::after{content:"";position:absolute;left:30%;top:-7px;bottom:-7px;width:2px;background:var(--ink)}
-.op i{position:absolute;top:0;bottom:0}.op u{position:absolute;top:5px;text-decoration:none;padding-inline:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.big{font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.25;min-height:2.5em;max-width:26em}
-.load{display:flex;height:64px;margin-top:6px}.load i{display:block}
-.lg{display:grid;gap:12px;margin-top:14px}.lg div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px}.lg i{width:18px;height:18px;margin-top:4px}
-.note{font-size:15px;color:var(--mut);margin-top:16px}
-footer{background:light-dark(#17150d,#0b0a07);color:#f3efe2;padding-block:40px}footer ul{font-size:15px;margin-top:12px}footer p{font-size:15px}
-@media(max-width:860px){.two,.ex{grid-template-columns:minmax(0,1fr)}.kf{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){svg{height:250px}.op{grid-template-columns:minmax(0,1fr);gap:4px}.st1 thead{display:none}.st1 tr{display:grid;grid-template-columns:1fr 1fr;padding-block:12px;border-bottom:1px solid var(--line)}.st1 td{border:0;padding:2px 0;text-align:left}.st1 td:first-child{grid-column:1/-1;font-weight:800}.st1 td:not(:first-child)::before{content:attr(data-l) " ";color:var(--mut);font-weight:400;font-size:14px;display:block}}
-</style></head><body>
-<header><div class="w">
-<p class="kick">Microgrid design, primary school and emergency shelter, Eugene, Oregon</p>
-<h1>Keeping this school powered through every outage costs about $39,600 a year</h1>
-<p class="sub">A 250 kW natural gas generator with microgrid controls does it. Solar and batteries didn't lower the cost.</p>
-<div class="bar"><h3 id="st"></h3><div class="set" role="group" aria-label="Design shown"><button type="button" data-m="1">With the generator</button><button type="button" data-m="0">Without it</button></div></div>
-<svg id="storm" role="img" aria-label="Area chart of hourly electricity served to the school before, during and after a 343-hour outage"></svg>
-<p class="cap">Hourly power served to the school, kW. This is the longest of 103 modeled outages: 2024 outage timing for Lane County, on 2018 weather and load.</p>
-<div class="kf"><div><span class="n">745 hours</span><span>of modeled outages in the year</span></div><div><span class="n">Zero</span><span>critical load lost with the generator</span></div><div><span class="n">$693,411</span><span>added to the 25-year net present cost</span></div><div><span class="n">$53</span><span>per outage hour covered</span></div></div>
-</div></header>
-<main>
-<section><div class="w"><div class="hd"><h2>The generator alone was the cheapest way to keep the power on</h2><p>We ran the options in HOMER Pro over 25 years. Every design below except grid only includes the generator, and none of those lose critical load.</p></div>
-<table class="st1"><thead><tr><th>Design</th><th>Upfront cost</th><th>25-year net present cost</th><th>Cost per kWh</th><th>CO₂, metric tons a year</th></tr></thead><tbody id="sys"></tbody></table>
-<p class="note">Net present cost adds up everything the school pays over 25 years in today's dollars, grid bills included. Grid only leaves 64,843 kWh a year unserved, so its CO₂ is lower partly because the school goes dark. That CO₂ figure is calculated from grid purchases.</p></div></section>
-<section class="soft"><div class="w"><div class="hd"><h2>What would make solar or a battery worth adding?</h2><p>Pick something to change. The bars show what each option costs on top of the generator over 25 years, and a bar to the left means it saves money.</p></div>
-<div class="ex"><div class="st"><div class="set" id="fac" role="group" aria-label="What to change"></div><h3 id="fl" style="margin-top:8px"></h3><div class="set" id="lev" role="group" aria-label="Value"></div></div>
-<div><p class="big" id="say" aria-live="polite"></p><div id="ops"></div><p style="margin-top:22px" id="res"></p><p class="note" id="fn"></p></div></div></div></section>
-<section><div class="w two"><div class="st"><h2>What tips the balance</h2><ul>
-<li><b>Solar</b> pays off at about $2.93 per watt or less with a 30% federal credit, or about $2.05 without it. We used a $3.00 median.</li>
-<li><b>A grant</b> does it too. The utility's Greenpower grant gives up to $50,000. Winning all of it would make 25 kW of solar save about $13,800 over 25 years.</li>
-<li><b>A battery</b> pays off if its price falls to about $452 per kWh, or if generators cost about 2.3 times what we assumed.</li>
-<li><b>Cheap power works against both.</b> The school pays 7.83¢ per kWh, and full-price credit for solar stops at 25 kW.</li></ul></div>
-<div class="st"><h2>What we kept running</h2><p>Splitting the load was the hardest part. During an outage the microgrid drops the secondary load, so the generator can be smaller.</p><div class="load" id="ld" aria-hidden="true"></div><div class="lg" id="lg"></div></div></div></section>
-<section style="padding-top:0"><div class="w two"><div class="st"><h2>The trade-off is carbon</h2><p>The generator adds about 70 metric tons of CO₂ a year. The local grid is already very clean, at 36 grams per kWh, so solar has little to displace.</p><ul>
-<li>25 kW of solar cuts about 1 ton a year, at $1,244 a ton.</li><li>A battery cuts about 11.5 tons, at $166 a ton.</li><li>Renewable natural gas in the generator would cut about 70 tons, at about $345 a ton. We calculated this one outside the model.</li></ul></div>
-<div class="st"><h2>What could change the answer</h2><ul>
-<li>The outages come from one year of county data. The school's own history could be much better or worse.</li>
-<li>We counted the school as out whenever 0.1% of county customers were. That's cautious.</li>
-<li>We assumed the gas pipeline keeps working in a winter storm. If it doesn't, a gas generator alone isn't enough.</li>
-<li>We didn't put a dollar value on having a working shelter, or model solar panels wearing out.</li></ul></div></div></section>
-</main>
-<footer><div class="w two"><div class="st"><h2>About this study</h2><p>Duke course project, Microgrid Seminar, fall 2026. Sean Pesin worked on it in a team of two. The numbers on this page are rebuilt from the team's HOMER Pro results. This web version was made with Claude.</p><p><a href="https://claude.ai/artifact/MwC8mziKsFpnYRso3mtHgP">Sean's energy portfolio</a><br><a href="https://github.com/pesinsean/school-microgrid">Code and model results on GitHub</a></p></div>
-<div><h2>Main sources</h2><ul><li>Outages: <a href="https://doi.org/10.13139/OLCF/2500278">Oak Ridge National Laboratory, EAGLE-I 2024</a></li><li>Load: NREL ComStock, Lane County primary schools, and the <a href="https://www.energy.gov/cmei/buildings/commercial-reference-buildings">DOE reference school building</a></li><li>Power prices and rules: <a href="https://www.eweb.org/documents/Reports%20and%20Publications/customer_service_policy_and_appendices.pdf">Eugene Water &amp; Electric Board, 2026</a></li><li>Gas price: Oregon Public Utility Commission, docket UG 531</li><li>Generator cost: <a href="https://nrel.github.io/REopt.jl/dev/reopt/inputs">NREL REopt defaults</a></li><li>Solar prices: Lawrence Berkeley National Laboratory, 2026 update</li><li>Grid carbon: Oregon DEQ, 2025 values</li></ul></div></div></footer>
-<script src="data.js"></script>
-<script>{
-const $=i=>document.getElementById(i),D=DATA,usd=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US');
-let mode=1,fk='gen',li=0;
-const FAC={gen:['Generator cost','Generator price, bought and replaced'],gas:['Gas price','Natural gas price'],disc:['Discount rate','Nominal discount rate'],grid:['Power price','Grid energy price'],solar:['Solar price','Installed solar price'],battery:['Battery price','Battery price']};
-const draw=()=>{const s=$('storm'),W=s.clientWidth,H=s.clientHeight,L=38,R=8,T=30,B=30,d=D.storm.load,n=d.length,a=D.storm.outFrom,b=D.storm.outTo,mx=250;if(!W)return;
-const X=i=>L+i/n*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B),area=(f,t)=>`M${X(f)},${Y(0)}`+d.slice(f,t).map((v,i)=>`L${X(f+i)},${Y(v)}L${X(f+i+1)},${Y(v)}`).join('')+`L${X(t)},${Y(0)}Z`;let o='';
-for(const v of[0,50,100,150,200,250])o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:currentColor;opacity:${v?.22:1}"/><text x="${L-7}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
-o+=`<path d="${area(0,a)}${area(b,n)}" style="fill:var(--grid)"/>`+(mode?`<path d="${area(a,b)}" style="fill:var(--fill)"/>`:`<path d="${area(a,b)}" style="fill:none;stroke:var(--red);stroke-width:1.2;stroke-dasharray:3 3"/>`);
-o+=`<path d="M${X(a)},${Y(0)}V${T-8}H${X(b)}V${Y(0)}" style="fill:none;stroke:var(--red);stroke-width:2"/><text x="${(X(a)+X(b))/2}" y="${T-13}" text-anchor="middle" style="font-weight:800;fill:var(--red)">Grid down for 343 hours</text>`;
-if(!mode)o+=`<text x="${(X(a)+X(b))/2}" y="${Y(168)}" text-anchor="middle" style="font-weight:800;font-size:${W<520?15:18}px">33,591 kWh goes unserved</text>`;
-const t0=new Date(D.storm.start.replace(' ','T')),st=W<520?4:2;for(let i=0,k=0;i<n;i++){const t=new Date(t0.getTime()+i*36e5);if(t.getHours()===0&&k++%st===0)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">Jan ${t.getDate()}</text>`}
-s.innerHTML=o;$('st').textContent=mode?'The generator carries the school through the whole outage':'Without it, the school is dark for two weeks';document.querySelectorAll('[data-m]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.m===mode))};
-$('sys').innerHTML=D.systems.map((s,i)=>`<tr${i===1?' class="pick"':''}><td>${s.name}${i===1?' (our pick)':''}</td>${[['Upfront',usd(s.capex)],['25-year cost',usd(s.npc)],['Per kWh','$'+s.lcoe.toFixed(3)],['CO₂, tons',s.co2.toFixed(1)]].map(([l,v])=>`<td data-l="${l}">${v}</td>`).join('')}</tr>`).join('');
-const show=()=>{const C=D.cases[fk],c=C[li];$('fac').innerHTML=Object.entries(FAC).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="${k===fk}">${v[0]}</button>`).join('');$('fl').textContent=FAC[fk][1];
-$('lev').innerHTML=C.map((x,i)=>`<button type="button" data-l="${i}" aria-pressed="${i===li}">${x.label}${x.base?' (our case)':''}</button>`).join('');
-const w=[['Adding a battery',c.battery],['Adding 25 kW of solar',c.solar]].filter(x=>x[1]<0);
-$('say').textContent=w.length?`${w[0][0]} saves ${usd(-w[0][1])}. It beats the generator on its own.`:'The generator on its own is still the cheapest.';
-$('ops').innerHTML=[['25 kW of solar',c.solar],['A battery',c.battery]].map(([n,v])=>{const p=Math.abs(v)/65000*46,neg=v<0;return`<div class="op"><span>${n}</span><div class="t"><i style="${neg?'right:70%':'left:30%'};width:${p}%;background:${neg?'var(--ok)':'var(--grid)'}"></i><u style="left:${neg?30:30+p}%">${neg?'saves ':'+'}${usd(Math.abs(v))}</u></div></div>`}).join('');
-$('res').innerHTML=`In this case, keeping the power on costs <b>${usd(c.resilience)}</b> more than staying on the grid alone.`;
-$('fn').textContent=(fk==='solar'&&li===3?'The model preferred 150 kW of solar here, but the utility only gives full credit up to 25 kW. The 25 kW value is a straight-line estimate from two other runs. ':'')+(fk==='disc'||fk==='grid'?'The grid-only cost for this case is calculated, not a separate model run. ':'')+(fk==='gen'&&li===3?'The battery wins because it cuts generator run hours, which delays replacing the generator. ':'')+'One thing changes at a time.'};
-const LD=[['Critical',59.8,'Ventilation, pumps, refrigeration and outside lights, plus the lights and equipment in the gym, bathrooms, offices and kitchen','var(--fill)'],['Secondary',33.5,'Classrooms, library and everything else. Dropped during outages','var(--grid)'],['Can wait',6.7,'Water heating','var(--line)']];
-$('ld').innerHTML=LD.map(l=>`<i style="width:${l[1]}%;background:${l[3]}"></i>`).join('');$('lg').innerHTML=LD.map(l=>`<div><i style="background:${l[3]}"></i><span><b>${l[0]}, ${l[1]}%.</b> ${l[2]}.</span></div>`).join('');
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.m){mode=+d.m;draw();return}if(d.f){fk=d.f;const i=D.cases[fk].findIndex(x=>x.base);li=i}else if(d.l)li=+d.l;else return;const q=d.f?`[data-f="${d.f}"]`:`#lev [data-l="${d.l}"]`;show();document.querySelector(q)?.focus()});
-show();draw();const ro=new ResizeObserver(draw);ro.observe($('storm'));
-}</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>School microgrid study</title>
+    <meta
+      name="description"
+      content="Microgrid case study for a primary school in Eugene, Oregon: the cost of staying powered through every outage."
+    />
+    <meta
+      name="claude:search"
+      content="Interactive microgrid case study: backup power for a primary school and emergency shelter in Eugene, Oregon. Shows an hour-by-hour chart of a 343-hour winter outage with and without a natural gas generator, compares solar and battery options by cost and emissions, and lets a visitor change prices to see which design is cheapest. School-bus yellow first screen, white below."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #14130e);
+        --ink: light-dark(#17150d, #f3efe2);
+        --mut: light-dark(#5b5646, #b9b29c);
+        --line: light-dark(#dcd6c4, #38342a);
+        --bus: light-dark(#ffc21a, #221e10);
+        --on: light-dark(#17150d, #ffe9a8);
+        --fill: light-dark(#17150d, #ffc21a);
+        --grid: light-dark(#a87a00, #7d6a30);
+        --red: light-dark(#b3261a, #ff8c7a);
+        --ok: light-dark(#0e6b5c, #6fd0b8);
+        --soft: light-dark(#fff5d6, #1d1b14);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          17px/1.55 Overpass,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .w {
+        max-width: 1240px;
+        margin: auto;
+        padding-inline: clamp(16px, 4vw, 48px);
+      }
+      h1,
+      h2,
+      h3,
+      .n {
+        font-weight: 800;
+        line-height: 1.1;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(32px, 4.8vw, 50px);
+        max-width: 21em;
+      }
+      h2 {
+        font-size: clamp(26px, 3.4vw, 36px);
+      }
+      h3 {
+        font-size: 20px;
+      }
+      p {
+        margin: 0;
+        max-width: 68ch;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 2px;
+      }
+      header {
+        background: var(--bus);
+        color: var(--on);
+        padding-block: 30px 26px;
+      }
+      .kick {
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+      .sub {
+        margin-top: 12px;
+        font-size: 18px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 22px;
+      }
+      .set {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        font:
+          600 16px Overpass,
+          sans-serif;
+        min-height: 44px;
+        padding: 9px 16px 7px;
+        border: 1.5px solid currentColor;
+        border-radius: 4px;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      header button[aria-pressed='true'] {
+        background: var(--fill);
+        color: light-dark(#ffc21a, #17150d);
+        border-color: var(--fill);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: 300px;
+        margin-top: 10px;
+      }
+      svg text {
+        font:
+          14px Overpass,
+          sans-serif;
+        fill: var(--on);
+      }
+      .cap {
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      .kf {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 22px;
+        border-top: 2px solid currentColor;
+        padding-top: 18px;
+      }
+      .kf .n {
+        display: block;
+        font-size: clamp(26px, 3.4vw, 38px);
+      }
+      .kf span:last-child {
+        font-size: 15px;
+        line-height: 1.35;
+        display: block;
+      }
+      section {
+        padding-block: clamp(44px, 6vw, 76px);
+      }
+      .soft {
+        background: var(--soft);
+      }
+      .hd {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(28px, 5vw, 64px);
+      }
+      .st {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      ul {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 9px;
+        max-width: 72ch;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      th {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--mut);
+      }
+      tr.pick {
+        font-weight: 800;
+      }
+      tr.pick td:first-child {
+        box-shadow: inset 0 -3px var(--grid);
+      }
+      .ex {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        gap: clamp(28px, 5vw, 64px);
+      }
+      .op {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+        margin-top: 14px;
+        font-weight: 600;
+      }
+      .op .t {
+        position: relative;
+        height: 34px;
+      }
+      .op .t::after {
+        content: '';
+        position: absolute;
+        left: 30%;
+        top: -7px;
+        bottom: -7px;
+        width: 2px;
+        background: var(--ink);
+      }
+      .op i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+      }
+      .op u {
+        position: absolute;
+        top: 5px;
+        text-decoration: none;
+        padding-inline: 8px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .big {
+        font-size: clamp(20px, 2.4vw, 26px);
+        font-weight: 800;
+        line-height: 1.25;
+        min-height: 2.5em;
+        max-width: 26em;
+      }
+      .load {
+        display: flex;
+        height: 64px;
+        margin-top: 6px;
+      }
+      .load i {
+        display: block;
+      }
+      .lg {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .lg div {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        gap: 10px;
+      }
+      .lg i {
+        width: 18px;
+        height: 18px;
+        margin-top: 4px;
+      }
+      .note {
+        font-size: 15px;
+        color: var(--mut);
+        margin-top: 16px;
+      }
+      footer {
+        background: light-dark(#17150d, #0b0a07);
+        color: #f3efe2;
+        padding-block: 40px;
+      }
+      footer ul {
+        font-size: 15px;
+        margin-top: 12px;
+      }
+      footer p {
+        font-size: 15px;
+      }
+      @media (max-width: 860px) {
+        .two,
+        .ex {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .kf {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 600px) {
+        svg {
+          height: 250px;
+        }
+        .op {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 4px;
+        }
+        .st1 thead {
+          display: none;
+        }
+        .st1 tr {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          padding-block: 12px;
+          border-bottom: 1px solid var(--line);
+        }
+        .st1 td {
+          border: 0;
+          padding: 2px 0;
+          text-align: left;
+        }
+        .st1 td:first-child {
+          grid-column: 1/-1;
+          font-weight: 800;
+        }
+        .st1 td:not(:first-child)::before {
+          content: attr(data-l) ' ';
+          color: var(--mut);
+          font-weight: 400;
+          font-size: 14px;
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="w">
+        <p class="kick">Microgrid design, primary school and emergency shelter, Eugene, Oregon</p>
+        <h1>Keeping this school powered through every outage costs about $39,600 a year</h1>
+        <p class="sub">
+          A 250 kW natural gas generator with microgrid controls does it. Solar and batteries didn't lower the
+          cost.
+        </p>
+        <div class="bar">
+          <h3 id="st"></h3>
+          <div class="set" role="group" aria-label="Design shown">
+            <button type="button" data-m="1">With the generator</button
+            ><button type="button" data-m="0">Without it</button>
+          </div>
+        </div>
+        <svg
+          id="storm"
+          role="img"
+          aria-label="Area chart of hourly electricity served to the school before, during and after a 343-hour outage"
+        ></svg>
+        <p class="cap">
+          Hourly power served to the school, kW. This is the longest of 103 modeled outages: 2024 outage
+          timing for Lane County, on 2018 weather and load.
+        </p>
+        <div class="kf">
+          <div><span class="n">745 hours</span><span>of modeled outages in the year</span></div>
+          <div><span class="n">Zero</span><span>critical load lost with the generator</span></div>
+          <div><span class="n">$693,411</span><span>added to the 25-year net present cost</span></div>
+          <div><span class="n">$53</span><span>per outage hour covered</span></div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section>
+        <div class="w">
+          <div class="hd">
+            <h2>The generator alone was the cheapest way to keep the power on</h2>
+            <p>
+              We ran the options in HOMER Pro over 25 years. Every design below except grid only includes the
+              generator, and none of those lose critical load.
+            </p>
+          </div>
+          <table class="st1">
+            <thead>
+              <tr>
+                <th>Design</th>
+                <th>Upfront cost</th>
+                <th>25-year net present cost</th>
+                <th>Cost per kWh</th>
+                <th>CO₂, metric tons a year</th>
+              </tr>
+            </thead>
+            <tbody id="sys"></tbody>
+          </table>
+          <p class="note">
+            Net present cost adds up everything the school pays over 25 years in today's dollars, grid bills
+            included. Grid only leaves 64,843 kWh a year unserved, so its CO₂ is lower partly because the
+            school goes dark. That CO₂ figure is calculated from grid purchases.
+          </p>
+        </div>
+      </section>
+      <section class="soft">
+        <div class="w">
+          <div class="hd">
+            <h2>What would make solar or a battery worth adding?</h2>
+            <p>
+              Pick something to change. The bars show what each option costs on top of the generator over 25
+              years, and a bar to the left means it saves money.
+            </p>
+          </div>
+          <div class="ex">
+            <div class="st">
+              <div class="set" id="fac" role="group" aria-label="What to change"></div>
+              <h3 id="fl" style="margin-top: 8px"></h3>
+              <div class="set" id="lev" role="group" aria-label="Value"></div>
+            </div>
+            <div>
+              <p class="big" id="say" aria-live="polite"></p>
+              <div id="ops"></div>
+              <p style="margin-top: 22px" id="res"></p>
+              <p class="note" id="fn"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="w two">
+          <div class="st">
+            <h2>What tips the balance</h2>
+            <ul>
+              <li>
+                <b>Solar</b> pays off at about $2.93 per watt or less with a 30% federal credit, or about
+                $2.05 without it. We used a $3.00 median.
+              </li>
+              <li>
+                <b>A grant</b> does it too. The utility's Greenpower grant gives up to $50,000. Winning all of
+                it would make 25 kW of solar save about $13,800 over 25 years.
+              </li>
+              <li>
+                <b>A battery</b> pays off if its price falls to about $452 per kWh, or if generators cost
+                about 2.3 times what we assumed.
+              </li>
+              <li>
+                <b>Cheap power works against both.</b> The school pays 7.83¢ per kWh, and full-price credit
+                for solar stops at 25 kW.
+              </li>
+            </ul>
+          </div>
+          <div class="st">
+            <h2>What we kept running</h2>
+            <p>
+              Splitting the load was the hardest part. During an outage the microgrid drops the secondary
+              load, so the generator can be smaller.
+            </p>
+            <div class="load" id="ld" aria-hidden="true"></div>
+            <div class="lg" id="lg"></div>
+          </div>
+        </div>
+      </section>
+      <section style="padding-top: 0">
+        <div class="w two">
+          <div class="st">
+            <h2>The trade-off is carbon</h2>
+            <p>
+              The generator adds about 70 metric tons of CO₂ a year. The local grid is already very clean, at
+              36 grams per kWh, so solar has little to displace.
+            </p>
+            <ul>
+              <li>25 kW of solar cuts about 1 ton a year, at $1,244 a ton.</li>
+              <li>A battery cuts about 11.5 tons, at $166 a ton.</li>
+              <li>
+                Renewable natural gas in the generator would cut about 70 tons, at about $345 a ton. We
+                calculated this one outside the model.
+              </li>
+            </ul>
+          </div>
+          <div class="st">
+            <h2>What could change the answer</h2>
+            <ul>
+              <li>
+                The outages come from one year of county data. The school's own history could be much better
+                or worse.
+              </li>
+              <li>We counted the school as out whenever 0.1% of county customers were. That's cautious.</li>
+              <li>
+                We assumed the gas pipeline keeps working in a winter storm. If it doesn't, a gas generator
+                alone isn't enough.
+              </li>
+              <li>
+                We didn't put a dollar value on having a working shelter, or model solar panels wearing out.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="w two">
+        <div class="st">
+          <h2>About this study</h2>
+          <p>
+            Duke course project, Microgrid Seminar, fall 2026. It was done by a team of two. The numbers on
+            this page are rebuilt from the team's HOMER Pro results. Sean Pesin and Claude built this version
+            together.
+          </p>
+          <p>
+            <a href="https://claude.ai/artifact/MwC8mziKsFpnYRso3mtHgP">Sean's energy portfolio</a><br /><a
+              href="https://github.com/pesinsean/school-microgrid"
+              >Code and model results on GitHub</a
+            >
+          </p>
+        </div>
+        <div>
+          <h2>Main sources</h2>
+          <ul>
+            <li>
+              Outages:
+              <a href="https://doi.org/10.13139/OLCF/2500278">Oak Ridge National Laboratory, EAGLE-I 2024</a>
+            </li>
+            <li>
+              Load: NREL ComStock, Lane County primary schools, and the
+              <a href="https://www.energy.gov/cmei/buildings/commercial-reference-buildings"
+                >DOE reference school building</a
+              >
+            </li>
+            <li>
+              Power prices and rules:
+              <a
+                href="https://www.eweb.org/documents/Reports%20and%20Publications/customer_service_policy_and_appendices.pdf"
+                >Eugene Water &amp; Electric Board, 2026</a
+              >
+            </li>
+            <li>Gas price: Oregon Public Utility Commission, docket UG 531</li>
+            <li>
+              Generator cost:
+              <a href="https://nrel.github.io/REopt.jl/dev/reopt/inputs">NREL REopt defaults</a>
+            </li>
+            <li>Solar prices: Lawrence Berkeley National Laboratory, 2026 update</li>
+            <li>Grid carbon: Oregon DEQ, 2025 values</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+    <script src="data.js"></script>
+    <script>
+      {
+        const $ = (i) => document.getElementById(i),
+          D = DATA,
+          usd = (v) => (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US');
+        let mode = 1,
+          fk = 'gen',
+          li = 0;
+        const FAC = {
+          gen: ['Generator cost', 'Generator price, bought and replaced'],
+          gas: ['Gas price', 'Natural gas price'],
+          disc: ['Discount rate', 'Nominal discount rate'],
+          grid: ['Power price', 'Grid energy price'],
+          solar: ['Solar price', 'Installed solar price'],
+          battery: ['Battery price', 'Battery price'],
+        };
+        const draw = () => {
+          const s = $('storm'),
+            W = s.clientWidth,
+            H = s.clientHeight,
+            L = 38,
+            R = 8,
+            T = 30,
+            B = 30,
+            d = D.storm.load,
+            n = d.length,
+            a = D.storm.outFrom,
+            b = D.storm.outTo,
+            mx = 250;
+          if (!W) return;
+          const X = (i) => L + (i / n) * (W - L - R),
+            Y = (v) => T + (1 - v / mx) * (H - T - B),
+            area = (f, t) =>
+              `M${X(f)},${Y(0)}` +
+              d
+                .slice(f, t)
+                .map((v, i) => `L${X(f + i)},${Y(v)}L${X(f + i + 1)},${Y(v)}`)
+                .join('') +
+              `L${X(t)},${Y(0)}Z`;
+          let o = '';
+          for (const v of [0, 50, 100, 150, 200, 250])
+            o += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:currentColor;opacity:${v ? 0.22 : 1}"/><text x="${L - 7}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+          o +=
+            `<path d="${area(0, a)}${area(b, n)}" style="fill:var(--grid)"/>` +
+            (mode
+              ? `<path d="${area(a, b)}" style="fill:var(--fill)"/>`
+              : `<path d="${area(a, b)}" style="fill:none;stroke:var(--red);stroke-width:1.2;stroke-dasharray:3 3"/>`);
+          o += `<path d="M${X(a)},${Y(0)}V${T - 8}H${X(b)}V${Y(0)}" style="fill:none;stroke:var(--red);stroke-width:2"/><text x="${(X(a) + X(b)) / 2}" y="${T - 13}" text-anchor="middle" style="font-weight:800;fill:var(--red)">Grid down for 343 hours</text>`;
+          if (!mode)
+            o += `<text x="${(X(a) + X(b)) / 2}" y="${Y(168)}" text-anchor="middle" style="font-weight:800;font-size:${W < 520 ? 15 : 18}px">33,591 kWh goes unserved</text>`;
+          const t0 = new Date(D.storm.start.replace(' ', 'T')),
+            st = W < 520 ? 4 : 2;
+          for (let i = 0, k = 0; i < n; i++) {
+            const t = new Date(t0.getTime() + i * 36e5);
+            if (t.getHours() === 0 && k++ % st === 0)
+              o += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">Jan ${t.getDate()}</text>`;
+          }
+          s.innerHTML = o;
+          $('st').textContent = mode
+            ? 'The generator carries the school through the whole outage'
+            : 'Without it, the school is dark for two weeks';
+          document
+            .querySelectorAll('[data-m]')
+            .forEach((e) => e.setAttribute('aria-pressed', +e.dataset.m === mode));
+        };
+        $('sys').innerHTML = D.systems
+          .map(
+            (s, i) =>
+              `<tr${i === 1 ? ' class="pick"' : ''}><td>${s.name}${i === 1 ? ' (our pick)' : ''}</td>${[
+                ['Upfront', usd(s.capex)],
+                ['25-year cost', usd(s.npc)],
+                ['Per kWh', '$' + s.lcoe.toFixed(3)],
+                ['CO₂, tons', s.co2.toFixed(1)],
+              ]
+                .map(([l, v]) => `<td data-l="${l}">${v}</td>`)
+                .join('')}</tr>`,
+          )
+          .join('');
+        const show = () => {
+          const C = D.cases[fk],
+            c = C[li];
+          $('fac').innerHTML = Object.entries(FAC)
+            .map(
+              ([k, v]) => `<button type="button" data-f="${k}" aria-pressed="${k === fk}">${v[0]}</button>`,
+            )
+            .join('');
+          $('fl').textContent = FAC[fk][1];
+          $('lev').innerHTML = C.map(
+            (x, i) =>
+              `<button type="button" data-l="${i}" aria-pressed="${i === li}">${x.label}${x.base ? ' (our case)' : ''}</button>`,
+          ).join('');
+          const w = [
+            ['Adding a battery', c.battery],
+            ['Adding 25 kW of solar', c.solar],
+          ].filter((x) => x[1] < 0);
+          $('say').textContent = w.length
+            ? `${w[0][0]} saves ${usd(-w[0][1])}. It beats the generator on its own.`
+            : 'The generator on its own is still the cheapest.';
+          $('ops').innerHTML = [
+            ['25 kW of solar', c.solar],
+            ['A battery', c.battery],
+          ]
+            .map(([n, v]) => {
+              const p = (Math.abs(v) / 65000) * 46,
+                neg = v < 0;
+              return `<div class="op"><span>${n}</span><div class="t"><i style="${neg ? 'right:70%' : 'left:30%'};width:${p}%;background:${neg ? 'var(--ok)' : 'var(--grid)'}"></i><u style="left:${neg ? 30 : 30 + p}%">${neg ? 'saves ' : '+'}${usd(Math.abs(v))}</u></div></div>`;
+            })
+            .join('');
+          $('res').innerHTML =
+            `In this case, keeping the power on costs <b>${usd(c.resilience)}</b> more than staying on the grid alone.`;
+          $('fn').textContent =
+            (fk === 'solar' && li === 3
+              ? 'The model preferred 150 kW of solar here, but the utility only gives full credit up to 25 kW. The 25 kW value is a straight-line estimate from two other runs. '
+              : '') +
+            (fk === 'disc' || fk === 'grid'
+              ? 'The grid-only cost for this case is calculated, not a separate model run. '
+              : '') +
+            (fk === 'gen' && li === 3
+              ? 'The battery wins because it cuts generator run hours, which delays replacing the generator. '
+              : '') +
+            'One thing changes at a time.';
+        };
+        const LD = [
+          [
+            'Critical',
+            59.8,
+            'Ventilation, pumps, refrigeration and outside lights, plus the lights and equipment in the gym, bathrooms, offices and kitchen',
+            'var(--fill)',
+          ],
+          [
+            'Secondary',
+            33.5,
+            'Classrooms, library and everything else. Dropped during outages',
+            'var(--grid)',
+          ],
+          ['Can wait', 6.7, 'Water heating', 'var(--line)'],
+        ];
+        $('ld').innerHTML = LD.map((l) => `<i style="width:${l[1]}%;background:${l[3]}"></i>`).join('');
+        $('lg').innerHTML = LD.map(
+          (l) =>
+            `<div><i style="background:${l[3]}"></i><span><b>${l[0]}, ${l[1]}%.</b> ${l[2]}.</span></div>`,
+        ).join('');
+        document.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          const d = b.dataset;
+          if (d.m) {
+            mode = +d.m;
+            draw();
+            return;
+          }
+          if (d.f) {
+            fk = d.f;
+            const i = D.cases[fk].findIndex((x) => x.base);
+            li = i;
+          } else if (d.l) li = +d.l;
+          else return;
+          const q = d.f ? `[data-f="${d.f}"]` : `#lev [data-l="${d.l}"]`;
+          show();
+          document.querySelector(q)?.focus();
+        });
+        show();
+        draw();
+        const ro = new ResizeObserver(draw);
+        ro.observe($('storm'));
+      }
+    </script>
+  </body>
+</html>
