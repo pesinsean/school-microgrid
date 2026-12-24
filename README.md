@@ -48,7 +48,7 @@ The versions in `requirements.txt` are pinned and need Python 3.12 or newer.
 - Generator cost: NREL REopt default inputs
 - Grid carbon intensity: Oregon DEQ, 2025 values (36 g CO2e/kWh)
 
-`analysis.py` and the web page were written with Claude. The HOMER Pro modeling and the recommendation are the team's.
+This draws on a team course project and its HOMER Pro results. Sean Pesin and Claude built this version together.
 
 ## License
 
