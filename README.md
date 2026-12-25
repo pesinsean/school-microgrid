@@ -14,7 +14,9 @@ What does it cost to keep a primary school running through every power outage? T
 
 This was the final project for Duke's Microgrid Seminar (ECS 792) in fall 2026, done as a team of two and presented in November 2026. The two of us split the work equally, and I did half.
 
-The team's slides aren't included, because they're shared work. After the class I built this version, which rebuilds the results from the team's HOMER Pro files, and published it in December 2026.
+My own write-up of the project is here: [Microgrids: Individual Assignment](docs/microgrid-paper.pdf) (November 30, 2026, 4 pages). It's the paper I submitted, with one change: a utility employee's name now reads EWEB staff. The team's slides aren't included, because they're shared work.
+
+After the class I built this version, which rebuilds the results from the team's HOMER Pro files, and published it in December 2026.
 
 ## What's here
 
@@ -23,6 +25,7 @@ The team's slides aren't included, because they're shared work. After the class 
 | `homer/` | Results exported from the team's HOMER Pro models: base case, grid only, six sensitivity studies, and two hourly files |
 | `analysis.py` | Rebuilds every key number from those exports and writes `data.js` |
 | `test_analysis.py` | Checks the rebuilt numbers against the ones the team reported |
+| `docs/microgrid-paper.pdf` | My individual paper on the design, its costs and its limits |
 | `index.html`, `data.js` | The interactive page. Open `index.html` in a browser |
 
 ## Run it
@@ -75,4 +78,4 @@ Built with Claude.
 
 ## License
 
-The code, tests and web page are under the MIT license. See [LICENSE](LICENSE). It doesn't cover the files in `homer/`, which are the team's modeling results, or the source data listed above.
+The code, tests and web page are under the MIT license. See [LICENSE](LICENSE). It doesn't cover my paper in `docs/`, the files in `homer/`, which are the team's modeling results, or the source data listed above.
