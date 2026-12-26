@@ -78,4 +78,4 @@ Built with Claude.
 
 ## License
 
-The code, tests and web page are under the MIT license. See [LICENSE](LICENSE). It doesn't cover my paper in `docs/`, the files in `homer/`, which are the team's modeling results, or the source data listed above.
+The code, tests and web page are under the MIT license. See [LICENSE](LICENSE). My paper, `docs/microgrid-paper.pdf`, is under CC BY 4.0. See [docs/LICENSE](docs/LICENSE). Neither license covers the files in `homer/`, which are the team's modeling results, or the source data listed above.
